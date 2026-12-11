@@ -7,25 +7,32 @@ class ExifParser {
     constructor() {
         this.extractedData = null;
         this.readFailed = false;
+        this.generation = 0;
     }
 
     /**
      * 画像ファイルからExif情報を抽出
      * @param {File} file - 画像ファイル
-     * @returns {Promise<object>} 正規化されたExif情報（読み取れなければ全項目null）
+     * @returns {Promise<{data: object, readFailed: boolean}>} 解析ごとのExif情報と読み取り状態
      */
     async extractExifData(file) {
-        this.readFailed = false;
+        const generation = ++this.generation;
+        let data;
+        let readFailed;
         try {
             const buffer = await file.arrayBuffer();
             const tags = ExifReader.load(buffer, { expanded: true });
-            this.extractedData = WhereShotLogic.normalizeTags(tags);
-            this.readFailed = Object.values(this.extractedData).every(value => value === null);
+            data = WhereShotLogic.normalizeTags(tags);
+            readFailed = Object.values(data).every(value => value === null);
         } catch {
-            this.readFailed = true;
-            this.extractedData = WhereShotLogic.normalizeTags({});
+            readFailed = true;
+            data = WhereShotLogic.normalizeTags({});
         }
-        return this.extractedData;
+        if (generation === this.generation) {
+            this.extractedData = data;
+            this.readFailed = readFailed;
+        }
+        return { data, readFailed };
     }
     /**
      * 抽出されたデータを取得
@@ -39,6 +46,8 @@ class ExifParser {
      * データをクリア（セキュリティ目的）
      */
     clearData() {
+        ++this.generation;
+        this.readFailed = false;
         if (this.extractedData) {
             window.WhereShotUtils.SecurityUtils.clearSensitiveData(this.extractedData);
             this.extractedData = null;

@@ -361,7 +361,7 @@ class WhereShotApp {
       this.showImagePreview();
 
       // 同期のExifReader例外もextractExifData内で受け止める
-      const exifData = await window.WhereShotExifParser.extractExifData(file);
+      const { data: exifData, readFailed } = await window.WhereShotExifParser.extractExifData(file);
       if (generation !== this.fileGeneration) return;
       this.currentExifData = exifData;
       this.chooseOffset(exifData);
@@ -386,12 +386,13 @@ class WhereShotApp {
         ));
       }
       this.refreshAnalysis();
-      if (window.WhereShotExifParser.readFailed) {
+      if (readFailed) {
         window.WhereShotUtils.UIUtils.showError('error.exifUnavailable');
       } else {
         window.WhereShotUtils.UIUtils.showSuccess('toast.analyzed');
       }
     } catch {
+      if (generation !== this.fileGeneration) return;
       console.error('WhereShot: failed to analyze the file');
       window.WhereShotUtils.UIUtils.showError('error.analyzeFailed');
     } finally {

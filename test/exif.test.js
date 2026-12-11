@@ -69,11 +69,13 @@ test('B-3 破損4種・読み取り失敗は必ず決着し、空の結果とrea
   ];
   for (const data of damaged) {
     const result = await parser.extractExifData({ arrayBuffer: async () => data });
-    assert.ok(Object.values(result).every(value => value === null));
+    assert.ok(Object.values(result.data).every(value => value === null));
+    assert.equal(result.readFailed, true);
     assert.equal(parser.readFailed, true);
   }
   const result = await parser.extractExifData({ arrayBuffer: async () => { throw new Error('read failed'); } });
-  assert.ok(Object.values(result).every(value => value === null));
+  assert.ok(Object.values(result.data).every(value => value === null));
+  assert.equal(result.readFailed, true);
   assert.equal(parser.readFailed, true);
   await parser.extractExifData({ arrayBuffer: async () => buffer });
   assert.equal(parser.readFailed, false);
