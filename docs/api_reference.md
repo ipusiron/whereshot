@@ -64,7 +64,7 @@ class WhereShotApp {
 
 ### 2. ExifParser (exif-parser.js)
 
-画像からメタデータを抽出します。読み取れない内容は全項目nullの結果とreadFailedで示します。
+画像からメタデータを抽出します。戻り値は解析ごとの`{data, readFailed}`です。読み取れない内容は`data`の全項目がnull、`readFailed`がtrueになります。
 
 ```javascript
 class ExifParser {
@@ -122,23 +122,25 @@ const WhereShotUtils = {
 
 ### ExifParser API
 
-#### `extractExifData(file: File): Promise<ExifData>`
+#### `extractExifData(file: File): Promise<{data: ExifData, readFailed: boolean}>`
 
 画像ファイルからExif情報を抽出します。
 
 **パラメーター**:
 - `file`: File - 解析対象の画像ファイル
 
-**戻り値**: Promise<ExifData> - 抽出されたメタデータ
+**戻り値**: Promise<{data: ExifData, readFailed: boolean}> - 抽出されたメタデータと、その解析の読み取り状態
 
 **例**:
 ```javascript
-const exifData = await window.WhereShotExifParser.extractExifData(file);
-// exifData.latitudeとexifData.longitudeを使用する。外部入力はtextContentで表示する。
+const { data: exifData, readFailed } = await window.WhereShotExifParser.extractExifData(file);
+// exifData.latitudeとexifData.longitudeを使用する。通知の判定にはこのreadFailedを使う。
+// 外部入力はtextContentで表示する。
 ```
 
 読み取りはFile.arrayBuffer()、ExifReader.load(buffer, {expanded:true})、normalizeTagsの順です。
 例外を捕捉して結果を返し、画面はfinallyで読み込み中の状態を解除します。
+`getExtractedData()`とパーサーの`readFailed`は最新の解析キャッシュです。非同期処理の通知には戻り値に含まれる状態を使います。選び直しや`clearData()`の後に古い読み取りが完了しても、キャッシュは上書きされません。
 
 ### SunCalculator API
 

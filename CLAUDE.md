@@ -117,7 +117,11 @@ document.addEventListener('whereshot:locationChanged', (e) => {
 ### 1. EXIF Metadata Extraction
 
 File: js/exif-parser.js. Read File.arrayBuffer, call ExifReader.load with expanded:true,
-then WhereShotLogic.normalizeTags. Catch parser exceptions and return all-null metadata.
+then WhereShotLogic.normalizeTags. Return `{data, readFailed}` for each invocation;
+catch parser exceptions and return all-null metadata with `readFailed: true`.
+Main must retain that invocation's status across hashing/map awaits, never consult the
+parser's shared status for a notification. Parser generations protect its latest cache;
+clearData invalidates pending reads. Main generations also guard obsolete errors.
 Always finish loading in finally. Non-ASCII camera names are preserved.
 GPSHPositioningError is in meters; GPSDOP is never used as a radius.
 
@@ -238,7 +242,7 @@ Do not introduce a new network API.
 ## Debugging Tips
 
 - Check analysis-results is visible before map initialization.
-- Inspect readFailed for unreadable metadata; the parser returns all-null fields.
+- Inspect the returned result.readFailed for unreadable metadata; result.data contains all-null fields.
 - Check selected UTC offset and its source before interpreting solar results.
 - Confirm WhereShotStations.length is 54 under both HTTP and file://.
 - Do not log coordinates, times, filenames or reports.

@@ -132,6 +132,7 @@ The hint derived from the longitude is only displayed, never applied on its own;
 The limit is 100MB. Video, such as MP4, is out of scope.
 When the browser cannot render HEIC/HEIF, the preview is skipped and the metadata analysis continues.
 For damaged content, or a file with no Exif, a notice says that the metadata could not be read.
+If you select another image during analysis, only the new image's results and notices are shown. An earlier analysis finishing after a reset does not restore the cleared results.
 
 ### File name formats
 
